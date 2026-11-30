@@ -54,5 +54,30 @@ def validate_book_payload(payload):
 
 
 def validate_borrow_payload(payload):
+    """Accept either {'member_id': int} or {'borrower_name': str}.
+
+    member_id takes precedence. Strings are coerced to int so the AngularJS
+    <select> (which always yields strings) works without client-side casting.
+    """
     payload = _require_object(payload)
-    return _required_string(payload, "borrower_name", "Borrower name")
+
+    member_id = payload.get("member_id")
+    if member_id is not None and member_id != "":
+        try:
+            member_id = int(member_id)
+        except (TypeError, ValueError):
+            raise ValidationError("Member id must be an integer")
+    else:
+        member_id = None
+
+    name = payload.get("borrower_name")
+    if name is not None:
+        if not isinstance(name, str) or not name.strip():
+            name = None
+        else:
+            name = name.strip()
+
+    if member_id is None and name is None:
+        raise ValidationError("Either borrower_name or member_id is required")
+
+    return {"borrower_name": name, "member_id": member_id}
