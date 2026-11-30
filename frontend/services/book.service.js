@@ -44,8 +44,11 @@
       remove: function (id) {
         return $http.delete(url + '/' + id).then(function () { return true; }).catch(fail);
       },
-      borrow: function (id, borrowerName) {
-        return $http.post(url + '/' + id + '/borrow', { borrower_name: borrowerName }).then(data).catch(fail);
+      borrow: function (id, borrowerName, memberId) {
+        var payload = {};
+        if (memberId) { payload.member_id = memberId; }
+        if (borrowerName) { payload.borrower_name = borrowerName; }
+        return $http.post(url + '/' + id + '/borrow', payload).then(data).catch(fail);
       },
       giveBack: function (id) {
         return $http.post(url + '/' + id + '/return').then(data).catch(fail);
