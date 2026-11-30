@@ -53,8 +53,13 @@ def delete_book(book_id):
 
 @book_bp.post("/<int:book_id>/borrow")
 def borrow_book(book_id):
-    name = validate_borrow_payload(_json_body())
-    return ok(BookService.borrow_book(book_id, name).to_dict())
+    data = validate_borrow_payload(_json_body())
+    book = BookService.borrow_book(
+        book_id,
+        borrower_name=data["borrower_name"],
+        member_id=data["member_id"],
+    )
+    return ok(book.to_dict())
 
 
 @book_bp.post("/<int:book_id>/return")
