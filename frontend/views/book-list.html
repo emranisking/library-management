@@ -112,13 +112,25 @@
       <div class="dialog-icon"><i class="bi bi-box-arrow-in-right"></i></div>
       <h3>Borrow book</h3>
       <p class="dialog-text">Who is borrowing <strong>{{vm.borrowDialog.book.title}}</strong>?</p>
-      <input type="text" class="form-control form-control-lg" placeholder="Borrower name" maxlength="255"
-             ng-model="vm.borrowDialog.name" ng-class="{'is-invalid': vm.borrowDialog.error}" autofocus
-             ng-keydown="$event.keyCode === 27 && vm.closeBorrow()">
+
+      <select class="form-select form-select-lg" ng-model="vm.borrowDialog.memberId"
+              ng-class="{'is-invalid': vm.borrowDialog.error}"
+              ng-disabled="vm.borrowDialog.busy">
+        <option value="">Select a member…</option>
+        <option ng-repeat="m in vm.borrowDialog.members" value="{{m.member_id}}">
+          {{m.name}} ({{m.borrowed_count}}/2)
+        </option>
+      </select>
+
+      <p class="field-error" ng-if="vm.borrowDialog.members.length === 0">
+        No members available to borrow. Every member already holds 2 books, or no members exist yet.
+      </p>
+
       <div class="field-error" ng-if="vm.borrowDialog.error">{{vm.borrowDialog.error}}</div>
+
       <div class="dialog-actions">
         <button type="button" class="btn btn-ghost" ng-click="vm.closeBorrow()">Cancel</button>
-        <button type="submit" class="btn btn-primary btn-pill" ng-disabled="vm.borrowDialog.busy">
+        <button type="submit" class="btn btn-primary btn-pill" ng-disabled="vm.borrowDialog.busy || vm.borrowDialog.members.length === 0">
           <span class="spinner-border spinner-border-sm" ng-if="vm.borrowDialog.busy"></span> Confirm
         </button>
       </div>

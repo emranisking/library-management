@@ -1,0 +1,76 @@
+<section>
+  <header class="page-head d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <h1 class="page-title">Members</h1>
+      <p class="page-sub">Each member can borrow at most <strong>2</strong> books at a time.</p>
+    </div>
+    <button class="btn btn-primary btn-pill" ng-click="vm.openCreate()">
+      <i class="bi bi-person-plus"></i> Add member
+    </button>
+  </header>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="search" class="form-control" placeholder="Search by name or phone…"
+             ng-model="vm.search" ng-model-options="{ debounce: 300 }" ng-change="vm.load()">
+    </div>
+  </div>
+
+  <div class="state-card state-error" ng-if="vm.error && !vm.loading">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <h3>Couldn't load members</h3>
+    <p>{{vm.error}}</p>
+    <button class="btn btn-primary btn-pill" ng-click="vm.load()">Try again</button>
+  </div>
+
+  <div class="book-grid" ng-if="vm.loading">
+    <div class="book-card skeleton-card" ng-repeat="n in [1,2,3]">
+      <div class="skeleton sk-cover"></div>
+      <div class="skeleton sk-line"></div>
+      <div class="skeleton sk-line sk-short"></div>
+    </div>
+  </div>
+
+  <div class="state-card" ng-if="!vm.loading && !vm.error && !vm.members.length">
+    <i class="bi bi-people"></i>
+    <h3>No members yet</h3>
+    <p>Add a member to start lending books.</p>
+  </div>
+
+  <div class="book-grid" ng-if="!vm.loading && !vm.error && vm.members.length">
+    <article class="book-card" ng-repeat="m in vm.members track by m.member_id">
+      <div class="cover cover-{{m.member_id % 6}}">
+        <i class="bi bi-person-circle"></i>
+      </div>
+      <div class="book-body">
+        <h3 class="book-title">{{m.name}}</h3>
+        <p class="book-author" ng-if="m.phone"><i class="bi bi-telephone"></i> {{m.phone}}</p>
+        <div class="book-meta">
+          <span class="chip" ng-class="m.borrowed_count >= 2 ? 'chip-muted' : ''">
+            {{m.borrowed_count}} / 2 borrowed
+          </span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="overlay" ng-if="vm.createDialog" ng-click="vm.closeCreate()">
+    <form class="dialog" ng-click="$event.stopPropagation()" ng-submit="vm.confirmCreate()" novalidate>
+      <div class="dialog-icon"><i class="bi bi-person-plus"></i></div>
+      <h3>Add member</h3>
+      <p class="dialog-text">Register a new borrower.</p>
+      <input type="text" class="form-control form-control-lg mb-2" placeholder="Full name"
+             ng-model="vm.createDialog.name" maxlength="255" autofocus>
+      <input type="tel" class="form-control form-control-lg" placeholder="Phone (optional)"
+             ng-model="vm.createDialog.phone" maxlength="32">
+      <div class="field-error" ng-if="vm.createDialog.error">{{vm.createDialog.error}}</div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" ng-click="vm.closeCreate()">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-pill" ng-disabled="vm.createDialog.busy">
+          <span class="spinner-border spinner-border-sm" ng-if="vm.createDialog.busy"></span> Add
+        </button>
+      </div>
+    </form>
+  </div>
+</section>

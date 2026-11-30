@@ -10,7 +10,7 @@
     'psychology': 'bi-puzzle'
   };
 
-  angular.module('libraryApp').controller('BookListController', ['BookService', 'ToastService', function (BookService, ToastService) {
+  angular.module('libraryApp').controller('BookListController', ['BookService', 'MemberService', 'ToastService', function (BookService, MemberService, ToastService) {
     var vm = this;
 
     vm.books = [];
@@ -21,7 +21,7 @@
     vm.error = null;
 
     // dialog state
-    vm.borrowDialog = null;   // { book, name, error, busy }
+    vm.borrowDialog = null;   // { book, members, memberId, error, busy }
     vm.deleteDialog = null;   // { book, busy }
     vm.busyId = null;
 
@@ -71,20 +71,32 @@
 
     // ---- borrow -----------------------------------------------------
     vm.openBorrow = function (book) {
-      vm.borrowDialog = { book: book, name: '', error: null, busy: false };
+      vm.borrowDialog = {
+        book: book,
+        members: [],
+        memberId: null,
+        error: null,
+        busy: false
+      };
+      MemberService.getAll().then(function (members) {
+        // Only offer members who can still borrow (under the 2-book cap)
+        vm.borrowDialog.members = members.filter(function (m) {
+          return m.borrowed_count < 2;
+        });
+      }).catch(angular.noop);
     };
     vm.closeBorrow = function () { vm.borrowDialog = null; };
 
     vm.confirmBorrow = function () {
       var d = vm.borrowDialog;
       if (!d || d.busy) { return; }
-      if (!d.name || !d.name.trim()) {
-        d.error = 'Borrower name is required';
+      if (!d.memberId) {
+        d.error = 'Please pick a member';
         return;
       }
       d.busy = true;
       d.error = null;
-      BookService.borrow(d.book.id, d.name.trim()).then(function (updated) {
+      BookService.borrow(d.book.id, null, d.memberId).then(function (updated) {
         ToastService.success('"' + updated.title + '" borrowed by ' + updated.borrower_name);
         vm.borrowDialog = null;
         refreshAll();

@@ -73,10 +73,20 @@ class BookService:
         _commit()
 
     @staticmethod
-    def borrow_book(book_id, borrower_name):
+    def borrow_book(book_id, borrower_name=None, member_id=None):
         book = BookService.get_book_by_id(book_id)
         if book.is_borrowed:
             raise ConflictError("Book is already borrowed")
+
+        if member_id is not None:
+            from app.services.member_service import MemberService
+            member = MemberService.get_member_by_id(member_id)
+            MemberService.ensure_can_borrow(member)   # raises 409 at 2 loans
+            borrower_name = member.name
+
+        if not borrower_name or not borrower_name.strip():
+            raise ConflictError("Borrower name is required")
+
         book.is_borrowed = True
         book.borrower_name = borrower_name.strip()
         _commit()

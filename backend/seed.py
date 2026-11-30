@@ -44,3 +44,21 @@ if __name__ == "__main__":
     with app.app_context():
         db.create_all()
         seed(force="--force" in sys.argv)
+
+
+        from app.models.member import Members
+
+SAMPLE_MEMBERS = [
+    ("Alice Johnson", "01711111111"),
+    ("Bob Smith", "01722222222"),
+    ("Carol White", "01733333333"),
+]
+
+def seed_members(force=False):
+    if Members.query.count() > 0 and not force:
+        return 0
+    for name, phone in SAMPLE_MEMBERS:
+        db.session.add(Members(name=name, phone=phone))
+    db.session.commit()
+    print(f"Inserted {len(SAMPLE_MEMBERS)} sample members.")
+    return len(SAMPLE_MEMBERS)
