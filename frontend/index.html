@@ -17,9 +17,14 @@
         <span class="brand-mark"><i class="bi bi-journal-bookmark-fill"></i></span>
         <span class="brand-text">Library<span>Hub</span></span>
       </a>
-      <a class="btn btn-primary btn-pill" href="#!/books/new">
-        <i class="bi bi-plus-lg"></i><span class="d-none d-sm-inline">Add book</span>
-      </a>
+      <div class="d-flex align-items-center gap-2">
+        <a class="btn btn-ghost btn-pill" href="#!/members">
+          <i class="bi bi-people"></i><span class="d-none d-sm-inline">Members</span>
+        </a>
+        <a class="btn btn-primary btn-pill" href="#!/books/new">
+          <i class="bi bi-plus-lg"></i><span class="d-none d-sm-inline">Add book</span>
+        </a>
+      </div>
     </div>
   </nav>
 
@@ -46,8 +51,10 @@
   <script src="routes/app.routes.js"></script>
   <script src="services/toast.service.js"></script>
   <script src="services/book.service.js"></script>
+  <script src="services/member.service.js"></script>
   <script src="controllers/shell.controller.js"></script>
   <script src="controllers/book-list.controller.js"></script>
   <script src="controllers/book-form.controller.js"></script>
+  <script src="controllers/member-list.controller.js"></script>
 </body>
 </html>
