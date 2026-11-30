@@ -18,6 +18,11 @@
         controller: 'BookFormController',
         controllerAs: 'vm'
       })
+      .when('/members', {
+        templateUrl: 'views/member-list.html',
+        controller: 'MemberListController',
+        controllerAs: 'vm'
+      })
       .otherwise({ redirectTo: '/books' });
   }]);
 })();
